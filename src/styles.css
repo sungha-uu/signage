@@ -437,15 +437,15 @@ button { font: inherit; }
   min-width: 0;
 }
 
+.a4-mode .static-menu-row .menu-row:has(.menu-row__description) > .menu-row__leader,
+.a4-mode .static-menu-row .menu-row:has(.menu-row__description) .menu-row__price:not(.menu-row__price--split) {
+  transform: translateY(-16px);
+}
+
 .a4-mode .static-menu-row .dumpling-grid .menu-row__price {
   width: auto;
   font-size: 38px;
   text-align: right;
-  transform: translateY(-.36em);
-}
-
-.a4-mode .static-menu-row .category--special .menu-row:has(.menu-row__description) .menu-row__price {
-  transform: translateY(-.36em);
 }
 
 .a4-mode .static-menu-row .category--special .menu-row__price--split {
