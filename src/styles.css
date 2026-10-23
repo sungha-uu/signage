@@ -425,6 +425,12 @@ button { font: inherit; }
   font-size: 45px;
 }
 
+.a4-mode .static-menu-row .badge,
+.a4-mode .static-menu-row .badge--yellow,
+.a4-mode .static-menu-row .category--special .badge {
+  top: calc(50% - 46px);
+}
+
 .a4-mode .static-menu-row .dumpling-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 42px;
