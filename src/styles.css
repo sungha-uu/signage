@@ -399,11 +399,14 @@ button { font: inherit; }
 /* A4 출력 전용: 하위 설명을 각 메뉴명 바로 아래에 붙입니다. */
 .a4-mode .static-menu-row .menu-row__copy {
   align-self: center;
+  flex: 0 0 auto;
 }
 
 .a4-mode .static-menu-row .menu-row__description {
-  position: static;
-  margin-top: .3em;
+  position: absolute;
+  top: calc(50% + 28px);
+  left: 0;
+  margin: 0;
 }
 
 .a4-mode .static-menu-row .dumpling-grid .menu-row__copy {
@@ -429,17 +432,8 @@ button { font: inherit; }
 
 .a4-mode .static-menu-row .dumpling-grid .menu-row {
   min-width: 0;
-  grid-template-columns: minmax(0, 1fr) minmax(12px, .7fr) max-content;
+  grid-template-columns: max-content minmax(12px, 1fr) max-content;
   column-gap: 10px;
-}
-
-.a4-mode .static-menu-row .dumpling-grid .menu-row__copy {
-  min-width: 0;
-}
-
-.a4-mode .static-menu-row .menu-row:has(.menu-row__description) > .menu-row__leader,
-.a4-mode .static-menu-row .menu-row:has(.menu-row__description) .menu-row__price:not(.menu-row__price--split) {
-  transform: translateY(-16px);
 }
 
 .a4-mode .static-menu-row .dumpling-grid .menu-row__price {
