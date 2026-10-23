@@ -422,8 +422,30 @@ button { font: inherit; }
   font-size: 45px;
 }
 
+.a4-mode .static-menu-row .dumpling-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 42px;
+}
+
+.a4-mode .static-menu-row .dumpling-grid .menu-row {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(12px, .7fr) max-content;
+  column-gap: 10px;
+}
+
+.a4-mode .static-menu-row .dumpling-grid .menu-row__copy {
+  min-width: 0;
+}
+
+.a4-mode .static-menu-row .dumpling-grid .menu-row__price {
+  width: auto;
+  font-size: 38px;
+  text-align: right;
+}
+
 .a4-mode .static-menu-row .category--special .menu-row__price--split {
   font-size: 45px;
+  row-gap: 24px;
 }
 
 .a4-mode .static-menu-row .category--special .menu-row__price-line > span {
