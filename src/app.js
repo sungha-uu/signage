@@ -18,6 +18,7 @@
   const visibleItems = (category) => category.items.filter((item) => item.visible !== false);
   const searchParams = new URLSearchParams(window.location.search);
   const signageMode = searchParams.get("mode") === "signage";
+  const a4Mode = searchParams.get("a4") === "1";
   const testMode = searchParams.get("test") === "1";
   const effectsMode = searchParams.get("effects");
   const previewPalette = searchParams.get("palette");
@@ -46,6 +47,7 @@
     : 0;
 
   document.body.classList.toggle("signage-mode", signageMode);
+  document.body.classList.toggle("a4-mode", a4Mode);
 
   function badge(text, variant = "coral") {
     if (!text) return "";

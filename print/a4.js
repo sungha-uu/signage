@@ -6,7 +6,7 @@
   const frame = document.getElementById("tv-menu-frame");
   frame.src = edition === "intl"
     ? "tv-board-foreign.html?mode=signage"
-    : "../board.html?mode=signage&screen=0";
+    : "../board.html?mode=signage&screen=0&a4=1";
 
   document.documentElement.lang = edition === "intl" ? "en" : "ko";
   document.title = edition === "intl"
