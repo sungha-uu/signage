@@ -396,18 +396,26 @@ button { font: inherit; }
   margin-top: 0;
 }
 
-/* A4 출력 전용: TV 원본 레이아웃은 유지하고 인쇄 가독성만 보정합니다. */
+/* A4 출력 전용: 하위 설명을 각 메뉴명 바로 아래에 붙입니다. */
+.a4-mode .static-menu-row .menu-row__copy {
+  align-self: center;
+}
+
 .a4-mode .static-menu-row .menu-row__description {
-  top: 5px;
-  bottom: auto;
+  position: static;
+  margin-top: .3em;
 }
 
-.a4-mode .static-menu-row .menu-row:has(.badge) .menu-row__description {
-  top: 24px;
+.a4-mode .static-menu-row .dumpling-grid .menu-row__copy {
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
 }
 
-.a4-mode .static-menu-row .category--special .menu-row:has(.badge) .menu-row__description {
-  top: 42px;
+.a4-mode .static-menu-row .dumpling-grid .menu-row__title-line {
+  grid-column: auto;
+  grid-row: auto;
 }
 
 .a4-mode .static-menu-row .menu-row__price {
