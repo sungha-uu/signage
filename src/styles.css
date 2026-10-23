@@ -431,12 +431,12 @@ button { font: inherit; }
 }
 
 .a4-mode .static-menu-row .category--special .menu-row__price-line:first-child {
-  grid-row: 2;
+  grid-row: 1;
   align-self: end;
 }
 
 .a4-mode .static-menu-row .category--special .menu-row__price-line:last-child {
-  grid-row: 1;
+  grid-row: 2;
   align-self: start;
 }
 
