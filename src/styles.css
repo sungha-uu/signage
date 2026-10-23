@@ -441,11 +441,16 @@ button { font: inherit; }
   width: auto;
   font-size: 38px;
   text-align: right;
+  transform: translateY(-.36em);
+}
+
+.a4-mode .static-menu-row .category--special .menu-row:has(.menu-row__description) .menu-row__price {
+  transform: translateY(-.36em);
 }
 
 .a4-mode .static-menu-row .category--special .menu-row__price--split {
   font-size: 45px;
-  row-gap: 24px;
+  row-gap: 36px;
 }
 
 .a4-mode .static-menu-row .category--special .menu-row__price-line > span {
