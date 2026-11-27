@@ -32,12 +32,11 @@ window.MENU_BOARD_DATA = {
       iconImage: "content/assets/images/logo.png",
       subtitle: "매일 직접 빚는 수제만두",
       items: [
-        { name: "모듬만두", price: 7000, description: "고기1 · 깻잎1 · 땡초1 · 새우1 · 치즈1", badge: "인기", visible: true },
+        { name: "모듬만두", price: 7000, description: "고기1 · 깻잎1 · 땡초1 · 새우1", badge: "인기", visible: true },
         { name: "고기만두", price: 7000, description: "1인분 5개", visible: true },
         { name: "깻잎만두", price: 7000, description: "1인분 5개", visible: true },
         { name: "땡초만두", price: 7000, description: "1인분 5개", visible: true },
         { name: "새우만두", price: 7000, description: "1인분 5개", visible: true },
-        { name: "치즈만두", price: 7000, description: "1인분 6개", badge: "신메뉴", badgeVariant: "yellow", visible: true },
         { name: "비빔야채", price: 2000, accent: true, visible: true },
         { name: "탕수만두", price: 9000, description: "1인분 5개", visible: true }
       ]
