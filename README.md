@@ -13,6 +13,10 @@ TV, PC, 휴대폰에서 같은 주소로 볼 수 있는 정적 웹 메뉴판입�
 - `accent`: `true`이면 빨간색 강조
 - `visible`: `false`이면 화면에서 숨김
 
+카테고리(`mandu`, `special`, `noodle`)와 1페이지 사진(`tangsuyuk`, `fishcake`, `noodle`)은 배열 순서가 아니라 `id`로 찾습니다. 순서를 바꿔도 되지만 `id`는 지우거나 바꾸면 안 됩니다.
+
+화면 아래 문구 같은 고정 문구는 `src/app.js`의 `DEFAULT_LABELS`에 기본값이 있고, `menu-data.js`에 `labels: { videoFooterRight: "..." }`처럼 넣으면 덮어씁니다.
+
 ## 사진·영상 교체
 
 - 사진: `content/assets/images/`
@@ -70,16 +74,17 @@ EXE는 사이니지 모드로 실행하며 다음 동작을 자동으로 수행�
 
 ```powershell
 pnpm install
-pnpm run release:v1
+pnpm run release:win
 ```
 
-완성본은 빌드 시각을 사용한 아래 형식으로 생성됩니다.
+`menu-version.json`의 `versionTag`와 `package.json`의 `version`을 먼저 올린 뒤 실행합니다. 완성본은 빌드 시각과 버전 태그를 사용한 아래 형식으로 생성됩니다.
 
 ```text
-dist/release_YYMMDD_HHMMSS/
-dist/release_YYMMDD_HHMMSS.zip
-dist/release_A4_YYMMDD_HHMMSS_v1/
+dist/release_YYMMDD_HHMMSS_vX.Y/
+dist/release_YYMMDD_HHMMSS_vX.Y.zip
 ```
+
+V1 최초 배포 형식(TV + A4 폴더)이 필요하면 `pnpm run release:v1`을 사용합니다.
 
 `RELEASE_STAMP=YYMMDD_HHMMSS` 환경 변수를 지정하면 배포 폴더명을 고정할 수 있습니다. TV ZIP에는 EXE 하나만 포함되고 A4 PNG는 별도 폴더로 생성됩니다.
 

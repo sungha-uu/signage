@@ -11,8 +11,6 @@
 
 .print-foreign .dumpling-panel__header h2,
 .print-foreign .static-menu-row .category h2 { font-size: 28px; letter-spacing: -.025em; }
-.print-foreign .dumpling-panel__header p,
-.print-foreign .static-menu-row .category__subtitle { max-width: 14em; font-size: 10px; }
 .print-foreign .dumpling-panel__header .category-choice { font-size: .42em; }
 
 .print-foreign .menu-row__name { display: block; line-height: 1.02; white-space: normal; }

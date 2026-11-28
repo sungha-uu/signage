@@ -46,11 +46,17 @@
   data.categories.forEach((category) => {
     [category.title, category.subtitle] = categoryText[category.id];
     category.items.forEach((item) => {
+      // 번역표는 한글 메뉴명·설명을 키로 쓴다. 한글 문구를 바꾸면 여기도 같이 바꿔야 하므로 빠진 항목을 콘솔에 알린다.
       const translated = names[item.name];
       if (translated) {
         item.name = `<span class="intl-name__en">${translated[0]}</span><span class="intl-name__zh">${translated[1]}</span>`;
+      } else {
+        console.warn(`[외국어판] 메뉴명 번역 없음: ${item.name}`);
       }
-      if (item.description) item.description = descriptions[item.description] || item.description;
+      if (item.description) {
+        if (!descriptions[item.description]) console.warn(`[외국어판] 설명 번역 없음: ${item.description}`);
+        item.description = descriptions[item.description] || item.description;
+      }
       if (item.badge === "인기") item.badge = "POPULAR · 人气";
       if (item.badge === "여름 한정") {
         item.badge = "SUMMER · 夏季限定";

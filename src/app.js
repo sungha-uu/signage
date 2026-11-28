@@ -12,10 +12,42 @@
   let activeScreen = 0;
   let screenTimer = null;
 
-  const labels = data.labels || {};
+  // 화면에 들어가는 고정 문구 기본값. menu-data.js 또는 외국어판에서 data.labels로 덮어쓸 수 있다.
+  const DEFAULT_LABELS = {
+    manduChoice: "꾼만두/찐만두 선택",
+    bestMenu: "베스트 인기 메뉴",
+    staticFooterLeft: "매일 직접 빚는 수제만두 전문점",
+    staticFooterRight: "맛있는 한 끼, 정성껏 준비했습니다.",
+    videoEyebrow: "BEST COMBO",
+    videoFooterLeft: "FRESH & HANDMADE",
+    videoFooterRight: "매일 정성껏 빚고, 깨끗하게 튀깁니다."
+  };
+  const labels = { ...DEFAULT_LABELS, ...data.labels };
+
+  // 카테고리·사진은 배열 순서가 아니라 id로 찾는다. 없으면 바로 알 수 있게 오류를 낸다.
+  function findById(list, id, kind) {
+    const found = list.find((entry) => entry.id === id);
+    if (!found) throw new Error(`menu-data.js에 ${kind} "${id}"가 없습니다.`);
+    return found;
+  }
+  const category = (id) => findById(data.categories, id, "카테고리");
+
+  // 예전 menu-data.js(사진에 id가 없음)는 [탕수육, 냄비우동, 어묵] 순서였다.
+  // 매장 EXE 옆의 외부 content 폴더에 예전 파일이 남아 있어도 동작하도록 순서로 대신 찾는다.
+  const LEGACY_GALLERY_ORDER = ["tangsuyuk", "noodle", "fishcake"];
+  function galleryPhoto(id) {
+    if (data.gallery.some((photo) => photo.id)) return findById(data.gallery, id, "사진");
+    return data.gallery[LEGACY_GALLERY_ORDER.indexOf(id)];
+  }
+
+  // 대표 세트 이름은 "앞 + 뒤" 형식. 뒤쪽이 강조색으로 표시된다.
+  function heroTitleParts() {
+    const [main, accent = ""] = data.hero.title.split(" + ");
+    return { main, accent };
+  }
   const menuPrice = (price) => Number(price).toLocaleString("ko-KR");
   const comboPrice = (price) => `<span class="combo-currency">₩</span>${Number(price).toLocaleString("ko-KR")}`;
-  const visibleItems = (category) => category.items.filter((item) => item.visible !== false);
+  const visibleItems = (group) => group.items.filter((item) => item.visible !== false);
   const searchParams = new URLSearchParams(window.location.search);
   const signageMode = searchParams.get("mode") === "signage";
   const a4Mode = searchParams.get("a4") === "1";
@@ -42,9 +74,6 @@
   const behavior = signageMode ? { ...data.settings, ...data.settings.signageMode } : data.settings;
   const staticDurationSeconds = testMode ? 1 : data.settings.staticDurationSeconds;
   const requestedScreen = Number(searchParams.get("screen"));
-  const initialScreen = Number.isInteger(requestedScreen) && requestedScreen >= 0 && requestedScreen <= 1
-    ? requestedScreen
-    : 0;
 
   document.body.classList.toggle("signage-mode", signageMode);
   document.body.classList.toggle("a4-mode", a4Mode);
@@ -72,7 +101,7 @@
 
   function categoryChoice(category) {
     if (category.id !== "mandu") return "";
-    return `<small class="category-choice">${labels.manduChoice || "꾼만두/찐만두 선택"}</small>`;
+    return `<small class="category-choice">${labels.manduChoice}</small>`;
   }
 
   function menuPriceMarkup(item) {
@@ -100,20 +129,24 @@
       </li>`;
   }
 
-  function categoryBlock(category, options = {}) {
+  function categoryBlock(group) {
     return `
-      <section class="category category--${category.id} ${options.featured ? "category--featured" : ""}">
+      <section class="category category--${group.id}">
         <header class="category__header">
-          <h2>${categoryHeading(category)}</h2>
+          <h2>${categoryHeading(group)}</h2>
         </header>
-        <ul class="menu-list">${visibleItems(category).map((item) => menuRow(item, options.dense)).join("")}</ul>
+        <ul class="menu-list">${visibleItems(group).map((item) => menuRow(item, true)).join("")}</ul>
       </section>`;
   }
 
+  function galleryFigure(id) {
+    const photo = galleryPhoto(id);
+    return `<figure class="static-photo static-photo--${id}"><img src="${photo.image}" alt="${photo.alt}" /></figure>`;
+  }
+
   function renderStaticScreen() {
-    const [mandu, special, noodle] = data.categories;
-    const [tangsuyukPhoto, noodlePhoto, fishcakePhoto] = data.gallery;
-    const [heroMain, heroAccent] = data.hero.title.split(" + ");
+    const mandu = category("mandu");
+    const { main: heroMain, accent: heroAccent } = heroTitleParts();
 
     return `
       <section class="screen screen--static" data-screen="0" aria-label="전체 메뉴판">
@@ -122,7 +155,7 @@
             <div class="static-feature">
               <div class="static-feature__copy">
                 ${comboBadge()}
-                <p class="static-feature__kicker">${labels.bestMenu || "베스트 인기 메뉴"}</p>
+                <p class="static-feature__kicker">${labels.bestMenu}</p>
                 <h1><span>${heroMain}</span><em>+</em><span class="accent">${heroAccent}</span></h1>
                 <p class="static-feature__price">${comboPrice(data.hero.price)}</p>
               </div>
@@ -131,9 +164,7 @@
               </div>
             </div>
             <section class="static-gallery-card">
-              <figure class="static-photo static-photo--tangsuyuk"><img src="${tangsuyukPhoto.image}" alt="${tangsuyukPhoto.alt}" /></figure>
-              <figure class="static-photo static-photo--fishcake"><img src="${fishcakePhoto.image}" alt="${fishcakePhoto.alt}" /></figure>
-              <figure class="static-photo static-photo--noodle"><img src="${noodlePhoto.image}" alt="${noodlePhoto.alt}" /></figure>
+              ${["tangsuyuk", "fishcake", "noodle"].map(galleryFigure).join("\n              ")}
             </section>
           </section>
           <section class="static-menu-row">
@@ -144,22 +175,21 @@
               </header>
               <ul class="dumpling-grid">${visibleItems(mandu).map((item) => menuRow(item, true)).join("")}</ul>
             </section>
-            ${categoryBlock(special, { dense: true })}
-            ${categoryBlock(noodle, { dense: true })}
+            ${categoryBlock(category("special"))}
+            ${categoryBlock(category("noodle"))}
           </section>
         </div>
         <footer class="screen-footer">
-          <span>${labels.staticFooterLeft || "매일 직접 빚는 수제만두 전문점"}</span>
+          <span>${labels.staticFooterLeft}</span>
           <div class="screen-footer__logo"><img src="${data.brand.logo}" alt="${data.brand.name}" /></div>
-          <p>${labels.staticFooterRight || "맛있는 한 끼, 정성껏 준비했습니다."}</p>
+          <p>${labels.staticFooterRight}</p>
         </footer>
       </section>`;
   }
 
   function renderVideoScreen() {
-    const [mandu, special, noodle] = data.categories;
-    const compactGroups = [mandu, special, noodle];
-    const [heroMain, heroAccent] = data.hero.title.split(" + ");
+    const compactGroups = ["mandu", "special", "noodle"].map(category);
+    const { main: heroMain, accent: heroAccent } = heroTitleParts();
 
     return `
       <section class="screen screen--video" data-screen="1" aria-label="메뉴와 영상">
@@ -167,17 +197,17 @@
           <aside class="video-menu">
             <section class="video-menu__hero">
               <div class="video-menu__hero-copy">
-                <span class="video-menu__eyebrow">BEST COMBO</span>
+                <span class="video-menu__eyebrow">${labels.videoEyebrow}</span>
                 ${comboBadge()}
                 <h1><span>${heroMain} + </span><span class="accent">${heroAccent}</span></h1>
                 <strong>${comboPrice(data.hero.price)}</strong>
               </div>
             </section>
             <div class="video-menu__groups">
-              ${compactGroups.map((category) => `
-                <section class="compact-group compact-group--${category.id}">
-                  <header><h2>${categoryHeading(category)}</h2>${categoryChoice(category)}</header>
-                  <ul>${visibleItems(category).map((item) => menuRow(item, true)).join("")}</ul>
+              ${compactGroups.map((group) => `
+                <section class="compact-group compact-group--${group.id}">
+                  <header><h2>${categoryHeading(group)}</h2>${categoryChoice(group)}</header>
+                  <ul>${visibleItems(group).map((item) => menuRow(item, true)).join("")}</ul>
                 </section>`).join("")}
             </div>
           </aside>
@@ -191,15 +221,21 @@
           </section>
         </div>
         <footer class="screen-footer">
-          <span>FRESH & HANDMADE</span>
+          <span>${labels.videoFooterLeft}</span>
           <div class="screen-footer__logo"><img src="${data.brand.logo}" alt="${data.brand.name}" /></div>
-          <p>매일 정성껏 빚고, 깨끗하게 튀깁니다.</p>
+          <p>${labels.videoFooterRight}</p>
         </footer>
       </section>`;
   }
 
+  // 화면 목록. 배열 순서대로 0번, 1번 화면이 된다. 영상이 들어간 화면은 video: true.
+  const SCREENS = [
+    { render: renderStaticScreen, dotLabel: "1번 메뉴판" },
+    { render: renderVideoScreen, dotLabel: "2번 영상 메뉴판", video: true }
+  ];
+
   function setActiveScreen(index, manual = false) {
-    activeScreen = (index + 2) % 2;
+    activeScreen = ((index % SCREENS.length) + SCREENS.length) % SCREENS.length;
     document.querySelectorAll(".screen").forEach((screen, screenIndex) => {
       screen.classList.toggle("is-active", screenIndex === activeScreen);
       screen.setAttribute("aria-hidden", screenIndex === activeScreen ? "false" : "true");
@@ -211,7 +247,7 @@
     clearTimeout(screenTimer);
     const video = document.querySelector("#menu-video");
 
-    if (activeScreen === 1) {
+    if (SCREENS[activeScreen].video) {
       video.currentTime = 0;
       if (behavior.videoAutoplay) {
         const playAttempt = video.play();
@@ -223,7 +259,7 @@
       video.pause();
       video.currentTime = 0;
       if (behavior.autoRotate) {
-        screenTimer = setTimeout(() => setActiveScreen(1), staticDurationSeconds * 1000);
+        screenTimer = setTimeout(() => setActiveScreen(activeScreen + 1), staticDurationSeconds * 1000);
       }
     }
 
@@ -237,8 +273,10 @@
   }
 
   function initialize() {
-    app.innerHTML = renderStaticScreen() + renderVideoScreen();
-    dots.innerHTML = '<button class="screen-dot is-active" aria-label="1번 메뉴판"></button><button class="screen-dot" aria-label="2번 영상 메뉴판"></button>';
+    app.innerHTML = SCREENS.map((screen) => screen.render()).join("");
+    dots.innerHTML = SCREENS
+      .map((screen, index) => `<button class="screen-dot${index === 0 ? " is-active" : ""}" aria-label="${screen.dotLabel}"></button>`)
+      .join("");
     controls.hidden = behavior.showControls === false;
 
     document.querySelectorAll(".screen-dot").forEach((dot, index) => dot.addEventListener("click", () => setActiveScreen(index, true)));
@@ -265,6 +303,9 @@
       if (event.origin !== window.location.origin) return;
       if (event.data?.type === "menu-board-set-screen") setActiveScreen(Number(event.data.screen), true);
     });
+    const initialScreen = Number.isInteger(requestedScreen) && requestedScreen >= 0 && requestedScreen < SCREENS.length
+      ? requestedScreen
+      : 0;
     setActiveScreen(initialScreen);
   }
 
