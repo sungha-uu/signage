@@ -9,7 +9,7 @@
 
   const outerParams = new URLSearchParams(window.location.search);
   const frameUrl = new URL(frame.getAttribute("src"), window.location.href);
-  ["mode", "test", "effects"].forEach((key) => {
+  ["mode", "test", "effects", "updateCheckSeconds"].forEach((key) => {
     if (outerParams.has(key)) frameUrl.searchParams.set(key, outerParams.get(key));
   });
   if (frameUrl.href !== frame.src) frame.src = frameUrl.href;
@@ -40,6 +40,34 @@
   function fitStage() {
     const scale = Math.min(window.innerWidth / DESIGN_WIDTH, window.innerHeight / DESIGN_HEIGHT);
     stage.style.setProperty("--stage-scale", String(scale));
+  }
+
+  const signageMode = outerParams.get("mode") === "signage";
+  if (signageMode) document.documentElement.dataset.mode = "signage";
+
+  // 사이니지 모드: 매장 TV 화면이 절전으로 꺼지지 않게 한다. 탭이 다시 보일 때마다 다시 요청한다.
+  async function keepScreenAwake() {
+    if (!("wakeLock" in navigator) || document.visibilityState !== "visible") return;
+    try {
+      await navigator.wakeLock.request("screen");
+    } catch {
+      // 지원하지 않거나 거부되면 Windows 전원 설정(화면 끄기: 안 함)에 맡긴다.
+    }
+  }
+  if (signageMode) {
+    keepScreenAwake();
+    document.addEventListener("visibilitychange", keepScreenAwake);
+  }
+
+  // 서비스 워커: 인터넷이 될 때 받은 메뉴판을 PC에 저장해 두고, 인터넷이 끊기면 저장본을 보여준다.
+  // GitHub Pages(https)에서만 켠다. 로컬 개발·EXE에서는 ?sw=1로만 켤 수 있고, ?sw=off는 해제한다.
+  const swParam = outerParams.get("sw");
+  if ("serviceWorker" in navigator) {
+    if (swParam === "off") {
+      navigator.serviceWorker.getRegistrations().then((list) => list.forEach((reg) => reg.unregister()));
+    } else if (window.location.protocol === "https:" || swParam === "1") {
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
+    }
   }
 
   fitStage();

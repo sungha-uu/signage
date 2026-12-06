@@ -234,6 +234,56 @@
     { render: renderVideoScreen, dotLabel: "2번 영상 메뉴판", video: true }
   ];
 
+  const VIDEO_FALLBACK_SECONDS = 180; // 영상 길이를 아직 모를 때 쓰는 최대 재생 시간
+  const VIDEO_GRACE_SECONDS = 10;
+
+  function returnToFirstScreenSoon(seconds) {
+    if (!behavior.autoRotate) return;
+    clearTimeout(screenTimer);
+    screenTimer = setTimeout(() => setActiveScreen(0), seconds * 1000);
+  }
+
+  // ── 새 버전 자동 반영 (사이니지 모드 전용) ──────────────────────────────
+  // menu-version.json의 dashboardRevision을 주기적으로 확인한다. 값이 바뀌면 바로 새로고침하지 않고
+  // 영상이 끝나 1번 화면으로 돌아오는 순간 새로고침해서, 손님이 보는 도중 화면이 끊기지 않게 한다.
+  // 확인 주기 3분. 테스트할 때만 ?updateCheckSeconds=5 처럼 줄일 수 있다.
+  const UPDATE_CHECK_SECONDS = Number(searchParams.get("updateCheckSeconds")) || 180;
+  let loadedRevision = null;
+  let pendingRevision = null;
+
+  async function fetchRevision() {
+    const response = await fetch(`menu-version.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const info = await response.json();
+    return info?.components?.tvMenu?.dashboardRevision || null;
+  }
+
+  async function checkForUpdate() {
+    try {
+      const revision = await fetchRevision();
+      if (!revision) return;
+      if (!loadedRevision) loadedRevision = revision;
+      else if (revision !== loadedRevision) pendingRevision = revision;
+    } catch {
+      // 인터넷이 끊겼거나 서버 오류: 다음 확인 때 다시 시도한다.
+    }
+  }
+
+  function reloadWhenBackOnFirstScreen() {
+    if (!pendingRevision) return false;
+    const target = window.top || window;
+    const url = new URL(target.location.href);
+    url.searchParams.set("rev", pendingRevision); // 브라우저 캐시를 피해 새 index.html을 받는다.
+    target.location.replace(url.href);
+    return true;
+  }
+
+  function startUpdateWatcher() {
+    if (!signageMode || testMode) return;
+    checkForUpdate();
+    setInterval(checkForUpdate, UPDATE_CHECK_SECONDS * 1000);
+  }
+
   function setActiveScreen(index, manual = false) {
     activeScreen = ((index % SCREENS.length) + SCREENS.length) % SCREENS.length;
     document.querySelectorAll(".screen").forEach((screen, screenIndex) => {
@@ -251,13 +301,20 @@
       video.currentTime = 0;
       if (behavior.videoAutoplay) {
         const playAttempt = video.play();
-        if (playAttempt) playAttempt.catch(() => {});
+        if (playAttempt) playAttempt.catch(() => returnToFirstScreenSoon(staticDurationSeconds));
       } else {
         video.pause();
+      }
+      if (behavior.autoRotate) {
+        // 영상이 끝나면 "ended"로 1번 화면에 돌아간다. 영상이 멈추거나 끝 신호가 오지 않아도
+        // 화면이 영상에 갇히지 않도록 영상 길이 + 여유 시간 뒤에는 무조건 돌아간다.
+        const videoSeconds = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : VIDEO_FALLBACK_SECONDS;
+        returnToFirstScreenSoon(videoSeconds + VIDEO_GRACE_SECONDS);
       }
     } else {
       video.pause();
       video.currentTime = 0;
+      if (activeScreen === 0 && reloadWhenBackOnFirstScreen()) return;
       if (behavior.autoRotate) {
         screenTimer = setTimeout(() => setActiveScreen(activeScreen + 1), staticDurationSeconds * 1000);
       }
@@ -282,9 +339,16 @@
     document.querySelectorAll(".screen-dot").forEach((dot, index) => dot.addEventListener("click", () => setActiveScreen(index, true)));
     previousButton.addEventListener("click", () => setActiveScreen(activeScreen - 1, true));
     nextButton.addEventListener("click", () => setActiveScreen(activeScreen + 1, true));
-    document.querySelector("#menu-video").addEventListener("ended", () => {
+    const menuVideo = document.querySelector("#menu-video");
+    menuVideo.addEventListener("ended", () => {
       if (behavior.autoRotate) setActiveScreen(0);
     });
+    // 영상 파일을 못 읽으면(인터넷 끊김 + 저장본 없음 등) 영상 화면에 머물지 않고 잠시 뒤 1번 화면으로 돌아간다.
+    const onVideoError = () => {
+      if (SCREENS[activeScreen].video) returnToFirstScreenSoon(staticDurationSeconds);
+    };
+    menuVideo.addEventListener("error", onVideoError);
+    menuVideo.querySelectorAll("source").forEach((source) => source.addEventListener("error", onVideoError));
     document.querySelector("#video-sound").addEventListener("click", (event) => {
       const video = document.querySelector("#menu-video");
       video.muted = !video.muted;
@@ -307,6 +371,7 @@
       ? requestedScreen
       : 0;
     setActiveScreen(initialScreen);
+    startUpdateWatcher();
   }
 
   initialize();

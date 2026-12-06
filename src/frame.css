@@ -157,3 +157,7 @@ body {
 }
 
 /* `effects=summer`는 사용자가 명시적으로 고른 사이니지 모드이므로 OS의 모션 감소 설정과 무관하게 재생한다. */
+
+/* 사이니지 모드에서는 TV 화면에 마우스 커서를 보이지 않는다. */
+html[data-mode="signage"],
+html[data-mode="signage"] * { cursor: none; }
