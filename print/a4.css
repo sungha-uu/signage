@@ -53,11 +53,24 @@ body {
 
 @page { size: A4 landscape; margin: 0; }
 
+/* 브라우저에서 바로 인쇄(Ctrl+P)할 때: 3508px 화면을 A4 가로 한 장(297×210mm)에 맞춘다.
+   297mm = 1122.52px(96dpi) → 1920px 메뉴판 배율 0.58464 */
 @media print {
   html,
   body,
-  .a4-page {
+  .a4-page,
+  .tv-menu-wrap {
     width: 297mm;
     height: 210mm;
   }
+
+  html,
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .tv-menu-wrap { box-shadow: none; }
+
+  .tv-menu-frame { transform: scale(0.5846458); }
 }

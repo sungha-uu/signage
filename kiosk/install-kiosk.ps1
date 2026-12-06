@@ -10,7 +10,7 @@
 # 제거: powershell -ExecutionPolicy Bypass -File install-kiosk.ps1 -Uninstall
 
 param(
-  [string]$Url = "https://sungha-uu.github.io/signage/?mode=signage",
+  [string]$Url = "https://sungha-uu.github.io/signage/live/?mode=signage",
   [switch]$Uninstall
 )
 

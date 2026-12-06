@@ -12,12 +12,14 @@
 // - 저장본 키는 ?v= 같은 쿼리를 뺀 경로다. 그래서 항상 "마지막으로 받은 버전" 하나만 남는다.
 //
 // 비상 해제: 서비스 워커 때문에 문제가 생기면 이 파일 내용을 kiosk/sw-kill-switch.js 내용으로
-// 바꿔서 푸시하면, 매장 PC가 다음에 페이지를 열 때 서비스 워커와 저장본이 모두 지워진다.
+// 바꿔서 dev → live 순서로 반영하면, 매장 PC가 다음에 페이지를 열 때 서비스 워커와 저장본이 지워진다.
 
-const CACHE_NAME = "menu-board-offline-v1";
+const SCOPE_PATH = new URL(self.registration.scope).pathname;
+// 저장본 이름에 주소(/signage/dev/, /signage/live/)를 붙여 개발용과 매장용 저장본이 서로 섞이거나 지워지지 않게 한다.
+const CACHE_PREFIX = "menu-board-offline-";
+const CACHE_NAME = `${CACHE_PREFIX}v2:${SCOPE_PATH}`;
 const NETWORK_TIMEOUT_MS = 8000;
 const VIDEO_CHECK_INTERVAL_MS = 10 * 60 * 1000;
-const SCOPE_PATH = new URL(self.registration.scope).pathname;
 
 const CORE_FILES = [
   "index.html",
@@ -82,7 +84,9 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter((name) => name.startsWith("menu-board-offline-") && name !== CACHE_NAME).map((name) => caches.delete(name)));
+    // 같은 주소의 예전 저장본만 지운다(다른 주소의 저장본은 건드리지 않음).
+    const isOwnOld = (name) => name !== CACHE_NAME && name.startsWith(CACHE_PREFIX) && (name.endsWith(`:${SCOPE_PATH}`) || !name.includes(":"));
+    await Promise.all(names.filter(isOwnOld).map((name) => caches.delete(name)));
     await self.clients.claim();
   })());
 });

@@ -508,3 +508,10 @@ button { font: inherit; }
 /* 사이니지 모드에서는 TV 화면에 마우스 커서를 보이지 않는다. */
 .signage-mode,
 .signage-mode * { cursor: none; }
+
+/* A4 인쇄: 배경색·사진 배경이 빠지지 않게 한다 */
+.a4-mode,
+.a4-mode * {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}

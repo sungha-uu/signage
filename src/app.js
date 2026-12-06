@@ -51,6 +51,8 @@
   const searchParams = new URLSearchParams(window.location.search);
   const signageMode = searchParams.get("mode") === "signage";
   const a4Mode = searchParams.get("a4") === "1";
+  // 인쇄·출력용 고정 화면(A4 한글판은 a4=1, 외국어 A4는 still=1): 1페이지에 멈춰 있는다.
+  const stillMode = a4Mode || searchParams.get("still") === "1";
   const testMode = searchParams.get("test") === "1";
   const effectsMode = searchParams.get("effects");
   const previewPalette = searchParams.get("palette");
@@ -71,7 +73,12 @@
     document.body.dataset.effects = "summer";
     document.body.classList.add("effects-summer");
   }
-  const behavior = signageMode ? { ...data.settings, ...data.settings.signageMode } : data.settings;
+  const behavior = {
+    ...data.settings,
+    ...(signageMode ? data.settings.signageMode : {}),
+    // 출력용 고정 화면은 자동 순환·영상 자동 재생을 끈다.
+    ...(stillMode ? { autoRotate: false, videoAutoplay: false } : {})
+  };
   const staticDurationSeconds = testMode ? 1 : data.settings.staticDurationSeconds;
   const requestedScreen = Number(searchParams.get("screen"));
 
@@ -279,7 +286,7 @@
   }
 
   function startUpdateWatcher() {
-    if (!signageMode || testMode) return;
+    if (!signageMode || testMode || stillMode) return;
     checkForUpdate();
     setInterval(checkForUpdate, UPDATE_CHECK_SECONDS * 1000);
   }

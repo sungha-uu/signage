@@ -2,6 +2,30 @@
 
 TV, PC, 휴대폰에서 같은 주소로 볼 수 있는 정적 웹 메뉴판입니다. 별도의 서버나 데이터베이스 없이 GitHub Pages에서 실행됩니다.
 
+## 관리하는 메뉴판 3가지
+
+| 메뉴판 | 파일 | 비고 |
+|---|---|---|
+| TV 사이니지 메뉴판 | `index.html` → `board.html` + `src/` + `content/menu-data.js` | 매장 TV가 보는 화면 (1페이지 사진·메뉴, 2페이지 영상) |
+| A4 한글 메뉴판 | `print/a4.html` | TV 1페이지를 그대로 A4 가로 한 장으로 출력. 메뉴 데이터 공유 |
+| A4 외국인 전용 메뉴판 | `print/foreign-a4.html` | 영어·중국어 별도 레이아웃. **가격·메뉴가 HTML에 직접 적혀 있어** 메뉴를 바꾸면 따로 고쳐야 함 |
+
+## 배포: 개발용(dev) → 승인 → 매장용(live)
+
+| 주소 | 용도 | 바뀌는 시점 |
+|---|---|---|
+| https://sungha-uu.github.io/signage/dev/ | 개발용 미리보기 | `main`에 푸시할 때마다 |
+| https://sungha-uu.github.io/signage/live/ | 매장 TV 전용 | 승인(`pnpm run approve:live`)했을 때만 |
+| https://sungha-uu.github.io/signage/ | `live/`로 넘겨주는 안내 페이지 | - |
+
+1. 수정 → 캐시 버전(`?v=`)과 `menu-version.json`의 `dashboardRevision`을 새 값으로 올림 → `main`에 푸시
+2. 1~2분 뒤 `dev/`에서 확인 (TV처럼 자동 순환으로 보려면 `dev/?mode=signage`)
+3. 확인이 끝나면 `pnpm run approve:live` → `LIVE_COMMIT`에 현재 커밋이 적혀 푸시되고 `live/`가 그 버전으로 바뀜
+4. 매장 TV는 5~15분 안에 자동으로 새 버전을 보여줌
+
+배포는 `.github/workflows/pages.yml`(GitHub Actions)이 합니다. `main` 최신은 `dev/`로, `LIVE_COMMIT`에 적힌 커밋은 `live/`로 올립니다.
+되돌리기: `LIVE_COMMIT`에 예전 커밋 해시를 적어 푸시하면 `live/`가 그 버전으로 돌아갑니다.
+
 ## 메뉴 수정
 
 `content/menu-data.js`만 수정하면 됩니다.

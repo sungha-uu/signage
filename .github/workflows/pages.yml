@@ -1,0 +1,83 @@
+# GitHub Pages 배포: 개발용(dev)과 매장용(live)을 한 사이트에 나눠 올린다.
+#
+#   https://sungha-uu.github.io/signage/dev/   ← main 브랜치 최신 (푸시할 때마다 바뀜)
+#   https://sungha-uu.github.io/signage/live/  ← LIVE_COMMIT 파일에 적힌 커밋 (승인했을 때만 바뀜, 매장 TV가 보는 주소)
+#   https://sungha-uu.github.io/signage/       ← live/로 넘겨주는 안내 페이지
+name: Pages 배포 (dev·live)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: dev 소스 받기 (main 최신)
+        uses: actions/checkout@v4
+        with:
+          path: src-dev
+          fetch-depth: 0
+
+      - name: live 커밋 확인
+        id: live
+        run: |
+          sha=$(grep -v '^\s*#' src-dev/LIVE_COMMIT | tr -d '[:space:]')
+          if ! echo "$sha" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "LIVE_COMMIT 값이 올바른 커밋 해시가 아닙니다: '$sha'" >&2
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: live 소스 받기 (승인된 커밋)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.live.outputs.sha }}
+          path: src-live
+
+      - name: 사이트 조립
+        run: |
+          set -e
+          mkdir -p _site
+          for env in dev live; do
+            rsync -a \
+              --exclude='.git' --exclude='.github' --exclude='node_modules' --exclude='dist' \
+              --exclude='electron' --exclude='updater' --exclude='scripts' --exclude='design' \
+              --exclude='release' --exclude='pages-root' \
+              "src-$env/" "_site/$env/"
+          done
+          # 맨 위 주소: live/로 넘겨주는 안내 페이지 + 예전 서비스 워커 정리용 sw.js
+          cp src-dev/pages-root/index.html _site/index.html
+          cp src-dev/kiosk/sw-kill-switch.js _site/sw.js
+          # 매장 PC 설치 파일 다운로드 주소: /signage/release/kiosk-install.zip
+          mkdir -p _site/release
+          cp src-dev/release/kiosk-install.zip _site/release/kiosk-install.zip
+          echo "dev  = $(git -C src-dev rev-parse HEAD)"
+          echo "live = $(git -C src-live rev-parse HEAD)"
+          du -sh _site/dev _site/live
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,11 +1,11 @@
 # 매장 TV를 브라우저 키오스크로 운영하기
 
-EXE를 배포하지 않고, 매장 PC가 켜질 때 Edge가 GitHub Pages 메뉴판을 전체 화면으로 여는 방식입니다.
-GitHub에 푸시하면 매장 화면에 자동으로 반영됩니다.
+EXE를 배포하지 않고, 매장 PC가 켜질 때 Edge가 GitHub Pages의 **매장용(live) 메뉴판**을 전체 화면으로 여는 방식입니다.
+수정 사항은 먼저 개발용(`/signage/dev/`)에 올라가고, 승인(`pnpm run approve:live`)해야 매장 화면에 반영됩니다.
 
 ## 동작
 
-- 주소: `https://sungha-uu.github.io/signage/?mode=signage`
+- 주소: `https://sungha-uu.github.io/signage/live/?mode=signage`
 - 1페이지 30초 → 2페이지 이동과 동시에 영상 자동 재생 → 영상이 끝나면 1페이지로 돌아가 반복
   - 표시 시간은 `content/menu-data.js`의 `settings.staticDurationSeconds`
   - 영상이 재생되지 않거나 끝 신호가 오지 않아도 `영상 길이 + 10초`가 지나면 1페이지로 돌아감
@@ -32,9 +32,10 @@ GitHub에 푸시하면 매장 화면에 자동으로 반영됩니다.
 
 1. 메뉴·사진·코드를 수정합니다.
 2. `board.html`, `index.html`, `print/tv-board-foreign.html`의 `?v=` 값과 `menu-version.json`의 `dashboardRevision`을 같은 새 값(예: `20261201-01`)으로 올립니다. **`dashboardRevision`을 올려야 매장 화면이 새 버전을 알아챕니다.**
-3. `main`에 푸시합니다.
+3. `main`에 푸시합니다. → `https://sungha-uu.github.io/signage/dev/`에서 확인
+4. 확인이 끝나면 `pnpm run approve:live` → `live/`와 매장 TV에 반영
 
 ## 문제가 생겼을 때
 
 - 매장 화면이 계속 예전 내용이면: 주소에 `&sw=off`를 붙여 한 번 열면 그 PC의 서비스 워커가 해제됩니다.
-- 모든 매장 PC에서 서비스 워커를 끄려면: `kiosk/sw-kill-switch.js` 내용을 루트 `sw.js`에 덮어쓰고 푸시합니다.
+- 모든 매장 PC에서 서비스 워커를 끄려면: `kiosk/sw-kill-switch.js` 내용을 루트 `sw.js`에 덮어쓰고 푸시한 뒤 `pnpm run approve:live`로 live에 반영합니다.

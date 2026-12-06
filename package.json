@@ -13,7 +13,8 @@
     "release:win": "pnpm run build:portable && node scripts/build-release.cjs",
     "release:v1": "pnpm run build:portable && node scripts/package-v1-release.cjs",
     "metrics:design": "electron scripts/capture-design-metrics.cjs",
-    "export:a4": "node scripts/export-a4.cjs"
+    "export:a4": "node scripts/export-a4.cjs",
+    "approve:live": "node scripts/approve-live.cjs"
   },
   "devDependencies": {
     "electron": "43.3.0",

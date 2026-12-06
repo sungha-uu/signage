@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>섹시한 꾼만두 메뉴판</title>
+    <script>
+      // 맨 위 주소로 들어오면 매장용(live) 메뉴판으로 넘겨준다. 주소 뒤의 ?mode=signage 같은 값은 그대로 넘긴다.
+      window.location.replace("live/" + window.location.search + window.location.hash);
+    </script>
+    <style>
+      body { font-family: sans-serif; padding: 40px; line-height: 1.8; }
+      a { color: #ed553b; }
+    </style>
+  </head>
+  <body>
+    <h1>섹시한 꾼만두 메뉴판</h1>
+    <p><a href="live/">매장용 메뉴판 (live)</a></p>
+    <p><a href="dev/">개발용 메뉴판 (dev)</a></p>
+  </body>
+</html>
