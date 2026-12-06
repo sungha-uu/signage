@@ -394,6 +394,7 @@ button { font: inherit; }
   top: calc(50% + 28px);
   left: 0;
   margin: 0;
+  font-size: 24px; /* A4 인쇄에서 잘 보이게 TV(16px)의 1.5배 */
 }
 
 .a4-mode .static-menu-row .dumpling-grid .menu-row__copy {
