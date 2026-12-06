@@ -45,6 +45,26 @@ body {
   transform: scale(calc(100cqw / 1920px), calc(100cqh / 1357.5758px));
 }
 
+/* 화면 미리보기: 실제 출력물과 똑같이 보이게 한다.
+   이 프린터는 "여백 없음"이어도 용지 사방 약 3mm를 찍지 못해서, 그 부분의 메뉴판이 빠지고 흰 종이가 남는다.
+   화면에서도 사방 3mm(가로 3/297, 세로 3/210)를 흰색으로 가려 출력물과 같은 모습을 보여준다(인쇄에는 영향 없음). */
+@media screen {
+  html:not(.export) .a4-page {
+    position: relative;
+    background: #fff;
+  }
+
+  html:not(.export) .a4-page::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-style: solid;
+    border-color: #fff;
+    border-width: 1.4286cqh 1.0101cqw;
+    pointer-events: none;
+  }
+}
+
 @page { size: A4 landscape; margin: 0; }
 
 @media print {
