@@ -77,6 +77,16 @@ body {
     place-items: center;
   }
 
+  /* 인쇄 위치 확인용 검은 테두리: 빨간 인쇄 영역의 가장 바깥 둘레 */
+  .a4-page::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: .5mm solid #000;
+    pointer-events: none;
+  }
+
   .tv-menu-wrap {
     position: static;
     /* 인쇄 영역 안에서 메뉴판 비율(1920:1357)을 지키며 가장 크게 */
