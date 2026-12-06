@@ -87,7 +87,10 @@ self.addEventListener("activate", (event) => {
     // 같은 주소의 예전 저장본만 지운다(다른 주소의 저장본은 건드리지 않음).
     const isOwnOld = (name) => name !== CACHE_NAME && name.startsWith(CACHE_PREFIX) && (name.endsWith(`:${SCOPE_PATH}`) || !name.includes(":"));
     await Promise.all(names.filter(isOwnOld).map((name) => caches.delete(name)));
-    await self.clients.claim();
+    // clients.claim()은 하지 않는다. 처음 설치된 순간 이미 열려 있는 페이지를 가로채면,
+    // 네트워크에서 받던 영상의 나머지 구간이 저장본(서비스 워커가 만든 응답)으로 바뀌어
+    // 브라우저가 출처가 섞였다며 영상을 멈춘다(MEDIA_ERR_NETWORK). 첫 실행은 그대로 네트워크로 재생하고,
+    // 다음에 페이지를 열 때(재부팅·자동 새로고침)부터 저장본을 쓴다.
   })());
 });
 
