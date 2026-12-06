@@ -4,14 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>섹시한 꾼만두 A4 메뉴판</title>
-    <link rel="stylesheet" href="a4.css?v=20261206-07" />
+    <script>
+      // ?export=1: 3508×2480 PNG 내보내기(scripts/export-a4.cjs)용 예전 배치
+      if (new URLSearchParams(location.search).get("export") === "1") document.documentElement.classList.add("export");
+    </script>
+    <link rel="stylesheet" href="a4.css?v=20261206-08" />
   </head>
   <body>
+    <!-- 용지(흰색) > 인쇄 영역(빨간 배경 + 검은 테두리) > 메뉴판 -->
     <main class="a4-page">
-      <div class="tv-menu-wrap">
-        <iframe id="tv-menu-frame" class="tv-menu-frame" title="TV 메뉴판 1페이지 출력본"></iframe>
+      <div class="print-area">
+        <div class="tv-menu-wrap">
+          <iframe id="tv-menu-frame" class="tv-menu-frame" title="TV 메뉴판 1페이지 출력본"></iframe>
+        </div>
       </div>
     </main>
-    <script src="a4.js?v=20261206-07"></script>
+    <script src="a4.js?v=20261206-08"></script>
   </body>
 </html>

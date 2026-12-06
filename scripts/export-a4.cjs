@@ -82,6 +82,7 @@ async function captureEdition(edge, edition, fileName) {
 
   const pageFile = edition === "foreign-v1" ? "foreign-a4.html" : "a4.html";
   const pageUrl = new URL(pathToFileURL(path.join(projectRoot, "print", pageFile)));
+  if (pageFile === "a4.html") pageUrl.searchParams.set("export", "1");
   const profile = path.join(os.tmpdir(), `kkunmandu-a4-${edition}-${Date.now()}`);
   fs.mkdirSync(profile, { recursive: true });
 

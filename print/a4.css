@@ -1,105 +1,128 @@
+/* A4 한글 메뉴판
+   화면과 인쇄가 같은 모양이 되도록 만든다: 화면에는 "인쇄될 A4 한 장"을 그대로 보여준다.
+     용지(흰색, A4 가로) > 사방 8mm 여백 > 인쇄 영역(빨간 배경 + 검은 테두리) > 메뉴판(비율 그대로 최대 크기, 가운데)
+   인쇄 설정: 용지 A4(여백없음 아님) · 배율 실제 크기 · 여백 기본값 · 머리글 및 바닥글 해제 */
+
 :root {
-  --paper-width: 3508px;
-  --paper-height: 2480px;
-  --tv-width: 1920px;
-  --tv-height: 1357.35px;
-  --tv-scale: 1.8270833333;
-  --tv-output-height: 2480px;
   --coral: #ed553b;
+  --menu-ratio: 1.414516; /* 메뉴판 1920 × 1357.35 */
+  /* 화면 보기: 용지 폭과, 8mm 여백을 뺀 인쇄 영역 크기 */
+  --paper-w: min(96vw, calc(96vh * 297 / 210));
+  --area-w: calc(var(--paper-w) * 281 / 297);
+  --area-h: calc(var(--paper-w) * 194 / 297);
 }
 
 * { box-sizing: border-box; }
 
 html,
 body {
-  width: var(--paper-width);
-  height: var(--paper-height);
+  width: 100%;
+  height: 100%;
   margin: 0;
   overflow: hidden;
-  background: var(--coral);
 }
 
+/* 화면: 회색 바탕 위에 A4 용지 한 장 */
 body {
-  background:
-    radial-gradient(circle at 12% 10%, rgba(255,255,255,.1), transparent 24%),
-    linear-gradient(135deg, #f45d40 0%, var(--coral) 52%, #dc442f 100%);
+  display: grid;
+  place-items: center;
+  background: #5f5f5f;
 }
 
 .a4-page {
   position: relative;
-  width: var(--paper-width);
-  height: var(--paper-height);
-  overflow: hidden;
+  width: var(--paper-w);
+  aspect-ratio: 297 / 210;
+  background: #fff;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+}
+
+.print-area {
+  position: absolute;
+  /* 8mm 여백: 가로 8/297, 세로 8/210 */
+  top: 3.8095%;
+  bottom: 3.8095%;
+  left: 2.6936%;
+  right: 2.6936%;
+  display: grid;
+  place-items: center;
+  background: var(--coral);
+  border: 2px solid #000;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 .tv-menu-wrap {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--paper-width);
-  height: var(--tv-output-height);
+  /* 인쇄 영역 안에서 비율을 지키며 가장 크게 (테두리 두께만큼 뺌) */
+  width: min(calc(var(--area-w) - 4px), calc((var(--area-h) - 4px) * var(--menu-ratio)));
+  aspect-ratio: 1920 / 1357.35;
   overflow: hidden;
-  box-shadow: 0 24px 70px rgba(91, 33, 20, .18);
+  container-type: size;
 }
 
 .tv-menu-frame {
   display: block;
-  width: var(--tv-width);
-  height: var(--tv-height);
+  width: 1920px;
+  height: 1357.35px;
   border: 0;
-  transform: scale(var(--tv-scale));
   transform-origin: left top;
+  transform: scale(calc(100cqw / 1920px));
 }
 
 @page { size: A4 landscape; margin: 8mm; }
 
-/* 브라우저에서 바로 인쇄(Ctrl+P), 여백 "기본값"으로 인쇄한다.
-   - 여백은 위 @page의 8mm(사방 흰 테두리). 프린터가 찍지 못하는 가장자리(보통 3~5mm)보다 넓어서 잘리지 않는다.
-   - 여백 안쪽 인쇄 영역은 빨간 배경으로 채우고, 메뉴판(하단 로고 줄 포함)을 비율 그대로 가장 크게 가운데 놓는다.
-   - "여백 없음"으로 인쇄하면 프린터가 그림을 키워 가장자리를 잘라내므로 쓰지 않는다. */
+/* 인쇄: 여백 8mm는 @page가 만들고, 페이지 전체가 인쇄 영역이 된다. */
 @media print {
-  html,
-  body,
-  .a4-page {
-    width: 100%;
-    height: 100%;
+  :root {
+    --area-w: 100vw;
+    --area-h: 100vh;
   }
 
   html,
   body {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-    background: var(--coral); /* 메뉴판 안쪽과 같은 단색: 경계선이 보이지 않게 */
+    background: none;
   }
+
+  body { display: block; }
 
   .a4-page {
-    display: grid;
-    place-items: center;
+    width: 100vw;
+    height: 100vh;
+    aspect-ratio: auto;
+    background: none;
+    box-shadow: none;
   }
 
-  /* 인쇄 위치 확인용 검은 테두리(1mm): 빨간 인쇄 영역의 가장 바깥 둘레 */
-  .a4-page::after {
-    content: "";
-    position: absolute;
+  .print-area {
     inset: 0;
-    z-index: 1;
-    border: 1mm solid #000;
-    pointer-events: none;
+    border: 1mm solid #000; /* 인쇄 위치 확인용 */
   }
 
   .tv-menu-wrap {
-    position: static;
-    /* 인쇄 영역 안에서 메뉴판 비율(1920:1357)을 지키며 가장 크게 */
-    width: min(100vw, calc(100vh * 1.414516));
-    height: auto;
-    aspect-ratio: 1920 / 1357.35;
-    box-shadow: none;
-    container-type: size;
-  }
-
-  .tv-menu-frame {
-    /* 계산식을 지원하지 않는 오래된 브라우저용: A4 가로(210-16mm 높이) 기준 배율 */
-    transform: scale(0.5403);
-    transform: scale(calc(100cqw / 1920px));
+    width: min(calc(100vw - 2mm), calc((100vh - 2mm) * var(--menu-ratio)));
   }
 }
+
+/* ?export=1: PNG 내보내기(3508×2480, 여백·테두리 없이 꽉 채움) */
+html.export,
+html.export body {
+  width: 3508px;
+  height: 2480px;
+  background: var(--coral);
+}
+
+html.export body { display: block; }
+
+html.export .a4-page {
+  width: 3508px;
+  height: 2480px;
+  aspect-ratio: auto;
+  box-shadow: none;
+}
+
+html.export .print-area {
+  inset: 0;
+  border: 0;
+}
+
+html.export .tv-menu-wrap { width: 3508px; }
