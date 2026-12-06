@@ -274,6 +274,8 @@ button { font: inherit; }
 .static-menu-row .badge { position: absolute; z-index: 1; top: 3px; left: 0; min-height: 18px; padding: 1px 7px; border-radius: 5px; font-size: 12px; font-weight: 750; transform: none; }
 .static-menu-row .badge--yellow { top: 5px; }
 .static-menu-row .category--special .badge { top: 18px; }
+/* 별미 메뉴는 칸이 높아서 칸 아래에 붙이면 설명이 메뉴명과 멀어진다: 메뉴명 바로 아래(다른 메뉴와 같은 8px 간격)에 둔다. */
+.static-menu-row .category--special .menu-row__description { top: calc(50% + 31.5px); bottom: auto; }
 .static-menu-row .dumpling-grid .menu-row { align-items: center; padding: 0; }
 
 .screen-footer { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 30px; padding: 0 1.2%; color: #fff; }
@@ -317,6 +319,8 @@ button { font: inherit; }
 .compact-group .badge { position: absolute; z-index: 1; top: 3px; left: 0; min-height: 15px; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 750; transform: none; }
 .compact-group .badge--yellow { top: 5px; transform: none; }
 .compact-group--special .badge { top: 18px; }
+/* 2페이지 별미 메뉴도 설명을 메뉴명 바로 아래(옆 면 메뉴와 같은 간격)에 둔다. */
+.compact-group--special .menu-row__description { top: calc(50% + 28px); bottom: auto; }
 .compact-group .menu-row__copy { align-self: center; }
 .compact-group .menu-row:has(.menu-row__description) .menu-row__copy { transform: none; }
 .compact-group .menu-row__leader, .compact-group .menu-row__price { align-self: center; margin-top: 0; }
