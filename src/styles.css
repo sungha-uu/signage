@@ -514,6 +514,13 @@ button { font: inherit; }
 .signage-mode,
 .signage-mode * { cursor: none; }
 
+/* A4 하단 빨간 줄: 로고와 양옆 문구를 빨간 줄의 세로 가운데에 맞춘다.
+   (TV는 화면 아래 여백 12px 위쪽 30px 안에 놓이고 로고만 3px 내려가 있어, A4로 보면 로고가 아래로 치우쳐 보인다) */
+.a4-mode .screen { padding-bottom: 0; }
+.a4-mode .screen-footer { min-height: 42px; }
+.a4-mode .screen-footer__logo { height: 42px; }
+.a4-mode .screen-footer__logo img { transform: none; }
+
 /* A4 인쇄: 배경색·사진 배경이 빠지지 않게 한다 */
 .a4-mode,
 .a4-mode * {
