@@ -1,4 +1,4 @@
-/* A4 한글 메뉴판: 메뉴판(1920×1357, A4와 같은 비율)을 A4 가로 용지에 꽉 채운다.
+/* A4 한글 메뉴판: 메뉴판(1920×1357.58, A4 가로와 정확히 같은 비율 297:210)을 A4 가로 용지에 꽉 채운다.
    메뉴판 자체의 빨간 테두리가 용지 가장자리가 된다(별도 흰 여백·빨간 여백 없음).
    인쇄 설정: 용지 "A4 (여백없음)" · 배율 실제 크기 · 여백 없음 · 머리글 및 바닥글 해제 */
 
@@ -20,8 +20,8 @@ body {
 }
 
 .a4-page {
-  width: min(96vw, calc(96vh * 1920 / 1357.35));
-  aspect-ratio: 1920 / 1357.35;
+  width: min(96vw, calc(96vh * 297 / 210));
+  aspect-ratio: 297 / 210; /* A4 가로와 정확히 같은 비율 */
   overflow: hidden;
   box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
   container-type: size;
@@ -38,11 +38,11 @@ body {
 .tv-menu-frame {
   display: block;
   width: 1920px;
-  height: 1357.35px;
+  height: 1357.5758px; /* 1920 × 210 / 297: A4 비율 */
   border: 0;
   transform-origin: left top;
   /* 용지 가로·세로에 정확히 맞춤 (A4와 메뉴판 비율 차이 0.1% 미만) */
-  transform: scale(calc(100cqw / 1920px), calc(100cqh / 1357.35px));
+  transform: scale(calc(100cqw / 1920px), calc(100cqh / 1357.5758px));
 }
 
 @page { size: A4 landscape; margin: 0; }
