@@ -1,4 +1,4 @@
 # 매장 TV(live)에 반영된 커밋.
 # 이 값을 바꿔 main에 푸시하면 https://sungha-uu.github.io/signage/live/ 가 그 커밋의 내용으로 바뀐다.
 # 직접 고치지 말고 `pnpm run approve:live`(현재 dev 버전을 live로 승인)를 쓴다.
-c02ba1604ec348be04ce4fa18d8abffa268be9ed
+4fb379c5ca7e515d66bb1d86daaa0bb625a98599
