@@ -1,7 +1,8 @@
 /* A4 한글 메뉴판
    화면과 인쇄가 같은 모양이 되도록 만든다: 화면에는 "인쇄될 A4 한 장"을 그대로 보여준다.
-     용지(흰색, A4 가로) > 사방 8mm 여백 > 인쇄 영역(빨간 배경 + 검은 테두리) > 메뉴판(비율 그대로 최대 크기, 가운데)
-   인쇄 설정: 용지 A4(여백없음 아님) · 배율 실제 크기 · 여백 기본값 · 머리글 및 바닥글 해제 */
+     A4 가로 용지 전체 빨간 배경(흰 테두리 없음) > 사방 8mm 안쪽에 메뉴판(비율 그대로 최대 크기, 가운데)
+   "여백 없음" 인쇄는 프린터가 그림을 조금 키워 가장자리를 잘라내므로, 메뉴판을 8mm 안쪽에 두어 내용이 잘리지 않게 한다.
+   인쇄 설정: 용지 "A4 (여백없음)" · 배율 실제 크기 · 여백 없음 · 머리글 및 바닥글 해제 */
 
 :root {
   --coral: #ed553b;
@@ -40,21 +41,17 @@ body {
 .print-area {
   position: absolute;
   /* 8mm 여백: 가로 8/297, 세로 8/210 */
-  top: 3.8095%;
-  bottom: 3.8095%;
-  left: 2.6936%;
-  right: 2.6936%;
+  inset: 0; /* 빨간 배경은 용지 끝까지 */
   display: grid;
   place-items: center;
   background: var(--coral);
-  border: 2px solid #000;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
 .tv-menu-wrap {
-  /* 인쇄 영역 안에서 비율을 지키며 가장 크게 (테두리 두께만큼 뺌) */
-  width: min(calc(var(--area-w) - 4px), calc((var(--area-h) - 4px) * var(--menu-ratio)));
+  /* 사방 8mm 안쪽에서 비율을 지키며 가장 크게 */
+  width: min(var(--area-w), calc(var(--area-h) * var(--menu-ratio)));
   aspect-ratio: 1920 / 1357.35;
   overflow: hidden;
   container-type: size;
@@ -69,13 +66,13 @@ body {
   transform: scale(calc(100cqw / 1920px));
 }
 
-@page { size: A4 landscape; margin: 8mm; }
+@page { size: A4 landscape; margin: 0; }
 
-/* 인쇄: 여백 8mm는 @page가 만들고, 페이지 전체가 인쇄 영역이 된다. */
+/* 인쇄: 용지 전체가 빨간 배경, 메뉴판은 사방 8mm 안쪽 */
 @media print {
   :root {
-    --area-w: 100vw;
-    --area-h: 100vh;
+    --area-w: calc(100vw - 16mm);
+    --area-h: calc(100vh - 16mm);
   }
 
   html,
@@ -93,14 +90,6 @@ body {
     box-shadow: none;
   }
 
-  .print-area {
-    inset: 0;
-    border: 1mm solid #000; /* 인쇄 위치 확인용 */
-  }
-
-  .tv-menu-wrap {
-    width: min(calc(100vw - 2mm), calc((100vh - 2mm) * var(--menu-ratio)));
-  }
 }
 
 /* ?export=1: PNG 내보내기(3508×2480, 여백·테두리 없이 꽉 채움) */

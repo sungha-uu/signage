@@ -8,10 +8,10 @@
       // ?export=1: 3508×2480 PNG 내보내기(scripts/export-a4.cjs)용 예전 배치
       if (new URLSearchParams(location.search).get("export") === "1") document.documentElement.classList.add("export");
     </script>
-    <link rel="stylesheet" href="a4.css?v=20261206-08" />
+    <link rel="stylesheet" href="a4.css?v=20261206-09" />
   </head>
   <body>
-    <!-- 용지(흰색) > 인쇄 영역(빨간 배경 + 검은 테두리) > 메뉴판 -->
+    <!-- 용지 전체 빨간 배경 > 사방 8mm 안쪽 메뉴판 -->
     <main class="a4-page">
       <div class="print-area">
         <div class="tv-menu-wrap">
@@ -19,6 +19,6 @@
         </div>
       </div>
     </main>
-    <script src="a4.js?v=20261206-08"></script>
+    <script src="a4.js?v=20261206-09"></script>
   </body>
 </html>
