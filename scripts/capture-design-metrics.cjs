@@ -203,7 +203,7 @@ app.whenReady().then(async () => {
   await new Promise((resolve) => setTimeout(resolve, 350));
   const page2 = await captureTv(tv);
   writeJson("TV_MENU_METRICS_V1.json", { capturedAt: new Date().toISOString(), referenceViewport: "1920x1080 CSS px", page1, page2 });
-  const a4Ko = await makeWindow(1920, 1080, `${baseUrl}/print/a4.html?edition=ko`);
+  const a4Ko = await makeWindow(1920, 1080, `${baseUrl}/print/a4.html`);
   writeJson("A4_KOREAN_MENU_METRICS_V1.json", { capturedAt: new Date().toISOString(), referenceOutput: "3508x2480 px @ 300 dpi", data: await captureKoreanA4(a4Ko) });
 
   const a4Foreign = await makeWindow(1920, 1080, `${baseUrl}/print/foreign-a4.html`);

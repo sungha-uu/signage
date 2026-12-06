@@ -1,15 +1,8 @@
 (function () {
   "use strict";
 
-  const params = new URLSearchParams(window.location.search);
-  const edition = params.get("edition") === "intl" ? "intl" : "ko";
+  // A4 한글 메뉴판: TV 사이니지 1페이지를 그대로 불러와 A4 가로 한 장으로 출력한다.
+  // (A4 외국인 전용 메뉴판은 레이아웃이 다른 별도 파일 foreign-a4.html)
   const frame = document.getElementById("tv-menu-frame");
-  frame.src = edition === "intl"
-    ? "tv-board-foreign.html?mode=signage&screen=0&still=1"
-    : "../board.html?mode=signage&screen=0&a4=1";
-
-  document.documentElement.lang = edition === "intl" ? "en" : "ko";
-  document.title = edition === "intl"
-    ? "Sexy Kkunmandu A4 Menu - English & Chinese"
-    : "섹시한 꾼만두 A4 메뉴판 - 한글";
+  frame.src = "../board.html?mode=signage&screen=0&a4=1";
 }());

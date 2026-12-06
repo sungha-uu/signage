@@ -82,7 +82,6 @@ async function captureEdition(edge, edition, fileName) {
 
   const pageFile = edition === "foreign-v1" ? "foreign-a4.html" : "a4.html";
   const pageUrl = new URL(pathToFileURL(path.join(projectRoot, "print", pageFile)));
-  if (edition !== "foreign-v1") pageUrl.searchParams.set("edition", edition);
   const profile = path.join(os.tmpdir(), `kkunmandu-a4-${edition}-${Date.now()}`);
   fs.mkdirSync(profile, { recursive: true });
 
@@ -121,8 +120,9 @@ async function captureEdition(edge, edition, fileName) {
     ? "A4_메뉴판_한국어_v1_검토용.png"
     : "A4_메뉴판_한글.png";
   await captureEdition(edge, "ko", koreanFileName);
+  // A4 외국인 전용 메뉴판(foreign-a4.html)도 함께 내보낸다.
   if (requestedEdition === "all") {
-    await captureEdition(edge, "intl", "A4_메뉴판_영문_중문.png");
+    await captureEdition(edge, "foreign-v1", "A4_메뉴판_외국어.png");
   }
   console.log(`A4 PNG files exported to: ${outputDir}`);
 })().catch((error) => {

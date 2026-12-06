@@ -31,7 +31,7 @@ EXE를 배포하지 않고, 매장 PC가 켜질 때 Edge가 GitHub Pages의 **�
 ## 업데이트 배포 순서
 
 1. 메뉴·사진·코드를 수정합니다.
-2. `board.html`, `index.html`, `print/tv-board-foreign.html`의 `?v=` 값과 `menu-version.json`의 `dashboardRevision`을 같은 새 값(예: `20261201-01`)으로 올립니다. **`dashboardRevision`을 올려야 매장 화면이 새 버전을 알아챕니다.**
+2. `board.html`, `index.html`의 `?v=` 값과 `menu-version.json`의 `dashboardRevision`을 같은 새 값(예: `20261201-01`)으로 올립니다. **`dashboardRevision`을 올려야 매장 화면이 새 버전을 알아챕니다.**
 3. `main`에 푸시합니다. → `https://sungha-uu.github.io/signage/dev/`에서 확인
 4. 확인이 끝나면 `pnpm run approve:live` → `live/`와 매장 TV에 반영
 

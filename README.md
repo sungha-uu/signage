@@ -14,9 +14,13 @@ TV, PC, 휴대폰에서 같은 주소로 볼 수 있는 정적 웹 메뉴판입�
 
 | 주소 | 용도 | 바뀌는 시점 |
 |---|---|---|
-| https://sungha-uu.github.io/signage/dev/ | 개발용 미리보기 | `main`에 푸시할 때마다 |
-| https://sungha-uu.github.io/signage/live/ | 매장 TV 전용 | 승인(`pnpm run approve:live`)했을 때만 |
+| https://sungha-uu.github.io/signage/dev/ | 개발용 TV 메뉴판 | `main`에 푸시할 때마다 |
+| https://sungha-uu.github.io/signage/dev/print/a4.html | A4 한글 메뉴판 | `main`에 푸시할 때마다 |
+| https://sungha-uu.github.io/signage/dev/print/foreign-a4.html | A4 외국인 메뉴판 | `main`에 푸시할 때마다 |
+| https://sungha-uu.github.io/signage/live/ | 매장 TV 전용 (TV 메뉴판 파일만 있음) | 승인(`pnpm run approve:live`)했을 때만 |
 | https://sungha-uu.github.io/signage/ | `live/`로 넘겨주는 안내 페이지 | - |
+
+live에는 TV 사이니지에 필요한 파일(`index.html`, `board.html`, `sw.js`, `menu-version.json`, `src/`, `content/menu-data.js`, 화면에서 실제로 쓰는 사진·글꼴·영상)만 올라갑니다. A4 메뉴판만 고친 경우에는 live 승인이 필요 없습니다.
 
 1. 수정 → 캐시 버전(`?v=`)과 `menu-version.json`의 `dashboardRevision`을 새 값으로 올림 → `main`에 푸시
 2. 1~2분 뒤 `dev/`에서 확인 (TV처럼 자동 순환으로 보려면 `dev/?mode=signage`)

@@ -49,13 +49,26 @@ jobs:
         run: |
           set -e
           mkdir -p _site
-          for env in dev live; do
-            rsync -a \
-              --exclude='.git' --exclude='.github' --exclude='node_modules' --exclude='dist' \
-              --exclude='electron' --exclude='updater' --exclude='scripts' --exclude='design' \
-              --exclude='release' --exclude='pages-root' \
-              "src-$env/" "_site/$env/"
+
+          # dev: 개발용 TV 메뉴판 + A4 한글 메뉴판(print/a4.html) + A4 외국인 메뉴판(print/foreign-a4.html)
+          rsync -a \
+            --exclude='.git' --exclude='.github' --exclude='node_modules' --exclude='dist' \
+            --exclude='electron' --exclude='updater' --exclude='scripts' --exclude='design' \
+            --exclude='release' --exclude='pages-root' \
+            src-dev/ _site/dev/
+
+          # live: 매장 TV 사이니지 메뉴판에 필요한 파일만 올린다(A4 메뉴판·문서·설치 파일 등은 올리지 않음).
+          cd src-live
+          live_files="index.html board.html sw.js menu-version.json src/frame.css src/frame.js src/styles.css src/app.js content/menu-data.js"
+          # 사진·글꼴·영상은 TV 화면 코드가 실제로 부르는 것만 골라 올린다.
+          assets=$(grep -ohE "content/assets/[^\"'?) \`]+" src/app.js src/styles.css src/frame.css content/menu-data.js | sort -u)
+          for f in $live_files $assets; do
+            if [ ! -f "$f" ]; then echo "live에 필요한 파일이 없습니다: $f" >&2; exit 1; fi
+            mkdir -p "../_site/live/$(dirname "$f")"
+            cp "$f" "../_site/live/$f"
           done
+          cd ..
+          echo "live 파일 목록:"; (cd _site/live && find . -type f | sort)
           # 맨 위 주소: live/로 넘겨주는 안내 페이지 + 예전 서비스 워커 정리용 sw.js
           cp src-dev/pages-root/index.html _site/index.html
           cp src-dev/kiosk/sw-kill-switch.js _site/sw.js
