@@ -516,7 +516,8 @@ button { font: inherit; }
 
 /* A4 하단 빨간 줄: 로고와 양옆 문구를 빨간 줄의 세로 가운데에 맞춘다.
    (TV는 화면 아래 여백 12px 위쪽 30px 안에 놓이고 로고만 3px 내려가 있어, A4로 보면 로고가 아래로 치우쳐 보인다) */
-.a4-mode .screen { padding-bottom: 0; }
+/* 프린터 여백 없음 인쇄는 가장자리를 몇 mm 잘라내므로, 메뉴판 빨간 테두리를 조금 넓혀 내용(하단 로고 포함)이 잘리지 않게 한다. */
+.a4-mode .screen { padding: 44px 52px 14px; }
 /* A4 인쇄: 바깥 용지 배경(print/a4.css)과 같은 단색으로 맞춰 메뉴판 둘레에 경계선이 보이지 않게 한다. */
 @media print { html:has(body.a4-mode), body.a4-mode, .a4-mode .app, .a4-mode .screen { background: var(--coral); } }
 .a4-mode .screen-footer { min-height: 42px; }
