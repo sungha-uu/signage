@@ -4,6 +4,7 @@
 #   1. Windows 시작프로그램 폴더에 "Edge 앱 전체 화면으로 메뉴판 열기" 바로가기를 만든다.
 #      (Edge 키오스크 모드는 InPrivate라 끌 때마다 저장본이 지워져서, 부팅 때마다 사진·영상을 새로 받느라 느리고
 #       인터넷이 끊기면 뜨지 않는다. 앱 모드 + 전용 프로필은 저장본이 남아 부팅 직후에도 바로 뜬다.)
+#      같은 바로가기를 바탕화면에도 만든다(메뉴판을 껐을 때 다시 켜는 용도).
 #   2. (선택) 화면 끄기·절전을 "안 함"으로 바꾼다.
 #   3. (선택) 예전 EXE 메뉴판과 자동 업데이터를 끈다. EXE는 지우지 않고 백업 폴더로 옮긴다.
 #   4. (선택) 지금 바로 메뉴판을 연다.
@@ -21,6 +22,7 @@ $ErrorActionPreference = "Stop"
 $shortcutName = "섹시한 꾼만두 메뉴판 (키오스크).lnk"
 $startupDir = [Environment]::GetFolderPath("Startup")
 $shortcutPath = Join-Path $startupDir $shortcutName
+$desktopShortcutPath = Join-Path ([Environment]::GetFolderPath("Desktop")) $shortcutName
 $profileDir = Join-Path $env:LOCALAPPDATA "Sexy-Kkunmandu\EdgeKiosk"
 $backupDir = Join-Path $env:LOCALAPPDATA "Sexy-Kkunmandu\old-exe-backup"
 $updaterTaskName = "Sexy Kkunmandu Signage Updater"
@@ -31,12 +33,15 @@ function Ask-YesNo([string]$question) {
 }
 
 if ($Uninstall) {
-  if (Test-Path $shortcutPath) {
-    Remove-Item $shortcutPath -Force
-    Write-Host "시작프로그램 바로가기를 지웠습니다: $shortcutPath"
-  } else {
-    Write-Host "지울 바로가기가 없습니다."
+  $removed = $false
+  foreach ($path in @($shortcutPath, $desktopShortcutPath)) {
+    if (Test-Path $path) {
+      Remove-Item $path -Force
+      Write-Host "바로가기를 지웠습니다: $path"
+      $removed = $true
+    }
   }
+  if (-not $removed) { Write-Host "지울 바로가기가 없습니다." }
   exit 0
 }
 
@@ -63,13 +68,17 @@ $arguments = @(
 ) -join " "
 
 $shell = New-Object -ComObject WScript.Shell
-$shortcut = $shell.CreateShortcut($shortcutPath)
-$shortcut.TargetPath = $edge
-$shortcut.Arguments = $arguments
-$shortcut.WorkingDirectory = Split-Path $edge
-$shortcut.Description = "섹시한 꾼만두 TV 메뉴판 (Edge 앱 전체 화면)"
-$shortcut.Save()
-Write-Host "시작프로그램 바로가기를 만들었습니다: $shortcutPath" -ForegroundColor Green
+# 시작프로그램(부팅 때 자동 실행)과 바탕화면(껐을 때 다시 켜기) 두 곳에 같은 바로가기를 만든다. 있으면 새 설정으로 덮어쓴다.
+foreach ($path in @($shortcutPath, $desktopShortcutPath)) {
+  $shortcut = $shell.CreateShortcut($path)
+  $shortcut.TargetPath = $edge
+  $shortcut.Arguments = $arguments
+  $shortcut.WorkingDirectory = Split-Path $edge
+  $shortcut.IconLocation = "$edge,0"
+  $shortcut.Description = "섹시한 꾼만두 TV 메뉴판 (Edge 앱 전체 화면)"
+  $shortcut.Save()
+  Write-Host "바로가기를 만들었습니다: $path" -ForegroundColor Green
+}
 
 # 3. 화면 꺼짐·절전 끄기 (전원 연결 상태 기준)
 if (Ask-YesNo "TV 화면이 꺼지지 않도록 '화면 끄기'와 '절전'을 '안 함'으로 바꿀까요?") {
