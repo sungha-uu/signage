@@ -26,7 +26,10 @@ EXE를 배포하지 않고, 매장 PC가 켜질 때 Edge가 GitHub Pages의 **�
 
 - 메뉴판 닫기: `Alt + F4`
 - 바로가기 제거: `powershell -ExecutionPolicy Bypass -File install-kiosk.ps1 -Uninstall`
-- Edge 키오스크는 일반 Edge와 따로 노는 전용 프로필(`%LOCALAPPDATA%\Sexy-Kkunmandu\EdgeKiosk`)을 씁니다.
+- Edge를 **앱 전체 화면 모드**(`--app` + `--start-fullscreen`)로, 일반 Edge와 따로 노는 전용 프로필(`%LOCALAPPDATA%\Sexy-Kkunmandu\EdgeKiosk`)로 실행합니다.
+  - Edge 키오스크 모드(`--kiosk`)는 InPrivate라 끌 때마다 저장본이 지워집니다. 그러면 부팅할 때마다 사진·영상을 새로 받느라 첫 화면이 느리게 뜨고, 인터넷이 끊기면 뜨지 않아서 쓰지 않습니다.
+  - 앱 모드는 저장본이 남아 부팅 직후에도 바로 뜹니다.
+- 다시 켜기: PC 재부팅, 또는 `Win + R` → `shell:startup` → "섹시한 꾼만두 메뉴판 (키오스크)" 바로가기 더블클릭
 
 ## 업데이트 배포 순서
 

@@ -1,7 +1,9 @@
 ﻿# 섹시한 꾼만두 TV 메뉴판 - 브라우저 키오스크 설치 스크립트
 #
 # 하는 일
-#   1. Windows 시작프로그램 폴더에 "Edge 키오스크(전체 화면)로 메뉴판 열기" 바로가기를 만든다.
+#   1. Windows 시작프로그램 폴더에 "Edge 앱 전체 화면으로 메뉴판 열기" 바로가기를 만든다.
+#      (Edge 키오스크 모드는 InPrivate라 끌 때마다 저장본이 지워져서, 부팅 때마다 사진·영상을 새로 받느라 느리고
+#       인터넷이 끊기면 뜨지 않는다. 앱 모드 + 전용 프로필은 저장본이 남아 부팅 직후에도 바로 뜬다.)
 #   2. (선택) 화면 끄기·절전을 "안 함"으로 바꾼다.
 #   3. (선택) 예전 EXE 메뉴판과 자동 업데이터를 끈다. EXE는 지우지 않고 백업 폴더로 옮긴다.
 #   4. (선택) 지금 바로 메뉴판을 연다.
@@ -52,9 +54,10 @@ if (-not $edge) {
 # 2. 시작프로그램 바로가기 만들기
 New-Item -ItemType Directory -Force -Path $profileDir | Out-Null
 $arguments = @(
-  "--kiosk `"$Url`"",
-  "--edge-kiosk-type=fullscreen",
+  "--app=`"$Url`"",
+  "--start-fullscreen",
   "--no-first-run",
+  "--hide-crash-restore-bubble",
   "--autoplay-policy=no-user-gesture-required",
   "--user-data-dir=`"$profileDir`""
 ) -join " "
@@ -64,7 +67,7 @@ $shortcut = $shell.CreateShortcut($shortcutPath)
 $shortcut.TargetPath = $edge
 $shortcut.Arguments = $arguments
 $shortcut.WorkingDirectory = Split-Path $edge
-$shortcut.Description = "섹시한 꾼만두 TV 메뉴판 (Edge 키오스크)"
+$shortcut.Description = "섹시한 꾼만두 TV 메뉴판 (Edge 앱 전체 화면)"
 $shortcut.Save()
 Write-Host "시작프로그램 바로가기를 만들었습니다: $shortcutPath" -ForegroundColor Green
 
